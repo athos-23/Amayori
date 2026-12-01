@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amayori — Scoolinary</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#e8edf5;background:#10151d}*{box-sizing:border-box}body{margin:0;padding:28px}.wrap{max-width:900px;margin:auto}h1{margin:0 0 8px}p{color:#aab6c7;line-height:1.5}.card{background:#1b2430;border:1px solid #2d3948;border-radius:12px;padding:20px;margin:18px 0}.row{display:flex;gap:10px}input[type=url]{flex:1;min-width:0;background:#111923;color:white;border:1px solid #435266;border-radius:7px;padding:12px}button{background:#2673d9;color:white;border:0;border-radius:7px;padding:11px 15px;cursor:pointer;font-weight:600}button.secondary{background:#394657}button:disabled{opacity:.55;cursor:wait}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.lesson{display:flex;gap:12px;align-items:flex-start;padding:12px;border-bottom:1px solid #303b48}.lesson:last-child{border:0}.lesson small{display:block;color:#aab6c7;margin-top:4px;overflow-wrap:anywhere}.lessons{max-height:360px;overflow:auto}.log{height:130px;overflow:auto;background:#0d1218;border-radius:7px;padding:10px;white-space:pre-wrap;font:12px ui-monospace,monospace;color:#b9c9dc}.hint{font-size:13px}.hidden{display:none}
+  </style>
+</head>
+<body><main class="wrap">
+  <h1>Amayori · Scoolinary</h1>
+  <p>Scarica per uso offline lezioni a cui hai accesso legittimo. L’autenticazione avviene nel sito Scoolinary; i dati di accesso non vengono richiesti da questa app.</p>
+  <section class="card"><div class="toolbar"><button id="login">Accedi a Scoolinary</button><button class="secondary" id="engine">Installa / aggiorna engine</button><button class="secondary" id="folder">Scegli cartella</button></div><p class="hint" id="folder-label"></p>
+    <label for="course">URL del corso Scoolinary</label><div class="row" style="margin-top:8px"><input id="course" type="url" placeholder="https://www.scoolinary.com/courses/cocktail-fundamentals-the-25-classic-cocktails"><button id="fetch">Trova lezioni</button></div>
+  </section>
+  <section id="results" class="card hidden"><h2 id="title"></h2><div class="toolbar"><button class="secondary" id="all">Seleziona tutte</button><button class="secondary" id="none">Deseleziona</button></div><div class="lessons" id="lessons"></div>
+    <p>Lingue sottotitoli (facoltativo):</p><div class="toolbar" id="langs"><label><input type="checkbox" value="it" checked> Italiano</label><label><input type="checkbox" value="en"> English</label><label><input type="checkbox" value="es"> Español</label><label><input type="checkbox" value="fr"> Français</label><label><input type="checkbox" value="de"> Deutsch</label><label><input type="checkbox" value="pt"> Português</label><label><input type="checkbox" value="all"> Tutte</label></div>
+    <button id="download">Scarica lezioni selezionate</button>
+  </section>
+  <section class="card"><h3>Registro</h3><div id="log" class="log">Amayori pronto.</div></section>
+  <p class="hint">Gli URL video HLS sono temporanei e vengono usati solo per la sessione corrente. Se un video non viene rilevato, accedi e riproduci la lezione nel sito, poi riprova.</p>
+</main><script>
+const $=id=>document.getElementById(id);let courseData=null;
+function log(text){$('log').textContent+=`\n${text}`;$('log').scrollTop=$('log').scrollHeight}
+window.app.onLog(log);
+$('login').onclick=()=>window.app.login();
+$('engine').onclick=async()=>{const b=$('engine');b.disabled=true;const r=await window.app.installEngine();if(!r.success)log(r.error);b.disabled=false;};
+$('folder').onclick=async()=>{$('folder-label').textContent=await window.app.selectFolder();};
+window.app.getFolder().then(path=>$('folder-label').textContent=path);
+$('fetch').onclick=async()=>{const b=$('fetch');b.disabled=true;$('results').classList.add('hidden');try{courseData=await window.app.fetchCourse($('course').value.trim());$('title').textContent=courseData.title;$('lessons').replaceChildren();courseData.lessons.forEach((lesson,index)=>{const row=document.createElement('label');row.className='lesson';const check=document.createElement('input');check.type='checkbox';check.checked=Boolean(lesson.streamUrl);check.disabled=!lesson.streamUrl;check.dataset.index=index;const text=document.createElement('span');text.textContent=lesson.title;const detail=document.createElement('small');detail.textContent=lesson.streamUrl?'Stream rilevato':"Stream non rilevato; verifica accesso/riproduzione";text.append(detail);row.append(check,text);$('lessons').append(row);});$('results').classList.remove('hidden');}catch(e){log(e.message);alert(e.message)}finally{b.disabled=false;}};
+$('all').onclick=()=>document.querySelectorAll('.lesson input:not(:disabled)').forEach(c=>c.checked=true);
+$('none').onclick=()=>document.querySelectorAll('.lesson input').forEach(c=>c.checked=false);
+$('download').onclick=async()=>{const lessons=courseData.lessons.map((lesson,index)=>({...lesson,selected:document.querySelector(`.lesson input[data-index="${index}"]`)?.checked||false}));const languages=[...document.querySelectorAll('#langs input:checked')].map(c=>c.value);try{await window.app.download({title:courseData.title,lessons,languages});alert('Download completati.')}catch(e){log(e.message);alert(e.message)}};
+</script></body></html>
