@@ -1,220 +1,117 @@
-# Amayori — Domestika Course Downloader
+# Amayori — Scoolinary Course Downloader
 
-A modern desktop application to download courses from Domestika that you own — either through purchase or your Plus subscription. Built with Electron, featuring a clean UI, automatic login, progress tracking, and one-click engine setup.
+Amayori è un'app desktop Electron per creare una copia offline delle lezioni a cui hai già accesso legittimo su [Scoolinary](https://www.scoolinary.com/).
 
-> \[!WARNING]
-> You must own the course you want to download. This tool is intended for personal offline access to content you have legitimately purchased or received through a Domestika Plus subscription. Do not use it to distribute or share downloaded content.
+> [!WARNING]
+> Usa questa applicazione esclusivamente con corsi acquistati o distribuiti con autorizzazione. Non aggira autenticazioni, abbonamenti o protezioni di contenuti. Verifica sempre i termini d'uso della piattaforma e le leggi applicabili nel tuo paese.
 
-\---
+## Funzionalità
 
-## Features
+- accesso tramite una finestra di login Scoolinary;
+- rilevamento delle lezioni dai link `/courses/.../lessons/...`;
+- rilevamento degli stream HLS Vimeo/HLS richiesti durante la riproduzione;
+- selezione delle lezioni da scaricare;
+- sottotitoli in italiano, inglese, spagnolo, francese, tedesco e portoghese;
+- installazione automatica di `N_m3u8DL-RE`;
+- cartella di output configurabile;
+- registro delle operazioni direttamente nell'app.
 
-* 🔐 **Automatic Login** — Log into Domestika in a popup window; cookies are captured and persisted automatically
-* ⚙️ **One-click Engine Setup** — Downloads and installs `N\_m3u8DL-RE` directly from GitHub inside the app
-* 📥 **Course Scraper** — Paste a course URL to fetch all units and lessons with one click
-* ✅ **Selective Downloads** — Check/uncheck individual lessons before downloading
-* 📊 **Live Progress** — Per-lesson download progress bars, speed, and ETA
-* 🎞️ **H.265 Transcoding** — Optional automatic transcoding to HEVC after download (CPU or NVIDIA GPU)
-* 🌍 **Subtitle Support** — Download subtitles in multiple languages simultaneously
-* ⚡ **Parallel Downloads** — Configurable concurrent download threads (1–6)
-* 📚 **Local Library** — Browse your downloaded courses and open them in Explorer
-* 🎬 **Final Project Support** — Automatically fetches the course's Final Project video when available
+## Requisiti
 
-\---
+- Node.js 18 o successivo;
+- npm;
+- accesso al corso Scoolinary;
+- un account autenticato su Scoolinary;
+- `N_m3u8DL-RE` installato dall'app oppure disponibile nel profilo utente.
 
-## Download \& Installation
-
-### Windows
-
-1. Download `Amayori 1.0.0.exe` from the [Releases](../../releases) page.
-2. Run the `.exe` — it is a **portable app**, no installation required.
-
-### Linux
-
-1. Download `amayori-downloader-1.0.0.tar.gz` from the [Releases](../../releases) page.
-2. Extract the archive:
+## Installazione per sviluppo
 
 ```bash
-   tar -xzf amayori-downloader-1.0.0.tar.gz
-   ```
-
-3. Run the app:
-
-```bash
-   ./amayori-downloader-1.0.0/amayori-downloader
-   ```
-
-4. If you get a permission error, grant execute rights first:
-
-```bash
-   chmod +x amayori-downloader-1.0.0/amayori-downloader
-   ```
-
-### macOS
-
-> \[!IMPORTANT]
-> A pre-built macOS binary is not currently distributed because building macOS packages requires an Apple machine. To run on macOS, you need to build from source (see below).
-
-\---
-
-## Building from Source
-
-### Prerequisites
-
-* [Node.js](https://nodejs.org/) v18 or later
-* [npm](https://www.npmjs.com/)
-
-### Steps
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/YOUR\_USERNAME/amayori.git
-cd amayori
-
-# 2. Install dependencies
+git clone https://github.com/athos-23/Amayori.git
+cd Amayori
+git switch feature/scoolinary-support
 npm install
-
-# 3. Run in development mode
 npm start
 ```
 
-### Building Binaries
+## Primo utilizzo
+
+1. Apri **Accedi a Scoolinary** e completa il login nella finestra.
+2. Chiudi la finestra di login dopo aver completato l'accesso.
+3. Usa **Installa / aggiorna engine** per scaricare `N_m3u8DL-RE`.
+4. Seleziona la cartella di output con **Scegli cartella**.
+5. Incolla l'URL del corso, ad esempio:
+
+```text
+https://www.scoolinary.com/courses/cocktail-fundamentals-the-25-classic-cocktails
+```
+
+6. Seleziona **Trova lezioni**.
+7. Riproduci eventualmente la prima lezione nel sito se uno stream non viene rilevato automaticamente.
+8. Seleziona le lezioni desiderate e avvia il download.
+
+## Come funziona il rilevamento
+
+L'app apre il corso con la stessa sessione Electron del login e visita i collegamenti alle lezioni. Durante la riproduzione, intercetta esclusivamente gli URL `.m3u8` inviati dai domini consentiti Vimeo o Vimeocdn. Gli URL rilevati sono temporanei e vengono mantenuti soltanto nella sessione corrente.
+
+Questo metodo si basa sulla struttura attuale del sito Scoolinary e potrebbe interrompersi in seguito a modifiche del player o del sito.
+
+## Struttura dei file
+
+```text
+Amayori/
+  src/
+    scoolinary-main.js    processo principale Electron
+    scoolinary.html       interfaccia principale
+    preload.js            bridge IPC verso il renderer
+package.json
+README.md
+```
+
+Per ogni corso i download vengono salvati in:
+
+```text
+<Cartella selezionata>/<Titolo corso>/<NN_Titolo lezione>.mp4
+```
+
+## Compilazione
 
 ```bash
-# Windows — produces: release/Amayori 1.0.0.exe
 npm run build:win
-
-# Linux — produces: release/amayori-downloader-1.0.0.tar.gz
 npm run build:linux
-
-# macOS (must run on a Mac) — produces: release/Amayori-1.0.0-mac.zip
 npm run build:mac
 ```
 
-> \[!NOTE]
-> The Windows build requires `cross-env` (automatically installed with `npm install`). If you encounter symlink errors during the Windows build, make sure \*\*Windows Developer Mode\*\* is enabled (Settings → System → For developers → Developer Mode).
+Gli artefatti vengono creati nella cartella `release/`.
 
-\---
+## Risoluzione problemi
 
-## First-Time Setup
+### Nessuna lezione trovata
 
-### 1\. Install the Download Engine
+- verifica di essere autenticato;
+- verifica che l'URL appartenga a `scoolinary.com` e contenga `/courses/`;
+- verifica che il corso sia accessibile al tuo account.
 
-On the **Dashboard**, check the **System Core Status** panel. If `N\_m3u8DL-RE` shows as **Missing**:
+### Stream non rilevato
 
-* Click **"Install N\_m3u8DL-RE"** on the dashboard, or
-* Go to **Settings → Transcoding Engines → Install / Update**
+- apri il corso nella finestra di login;
+- avvia manualmente la riproduzione della lezione;
+- riprova **Trova lezioni**;
+- controlla il registro nell'interfaccia per eventuali errori di rete.
 
-The app will automatically fetch the latest release from GitHub and install it. No manual downloading needed.
+### Engine non trovato
 
-### 2\. Authenticate
+Premi **Installa / aggiorna engine** e verifica che il processo abbia concluso con successo.
 
-Go to **Settings → Authentication Credentials** and click **"Login Automatically"**.
+## Privacy
 
-A browser popup will open at the Domestika login page. Log in normally — the app detects the successful login, captures your session cookies automatically, and closes the popup.
+L'app usa la sessione autenticata del browser Electron e non chiede né salva manualmente password o cookie. Gli URL HLS temporanei non vengono scritti nelle impostazioni. Non inserire cookie, token o URL con firma in issue o screenshot pubblici.
 
-Alternatively, you can paste cookies manually:
+## Sviluppo e sicurezza
 
-1. Install the [Cookie-Editor](https://chromewebstore.google.com/detail/cookie-editor/hlkenndednhfkekhgcdicdfddnkalmdm) browser extension
-2. Log into [domestika.org](https://www.domestika.org)
-3. Open Cookie-Editor and copy the value of `\_domestika\_session` into the first field
-4. Copy the value of `\_credentials\_` into the second field
-5. Click **Save All Settings**
+Prima di pubblicare una build:
 
-### 3\. Install FFmpeg (Optional — for transcoding only)
-
-FFmpeg is only needed if you want to transcode videos to H.265/HEVC. If you don't use transcoding, skip this step.
-
-* **Windows**: Download from [ffmpeg.org](https://ffmpeg.org/download.html) or run:
-
-```powershell
-  winget install ffmpeg
-  ```
-
-* **macOS**:
-
-```bash
-  brew install ffmpeg
-  ```
-
-* **Linux**:
-
-```bash
-  sudo apt install ffmpeg   # Debian / Ubuntu
-  sudo dnf install ffmpeg   # Fedora
-  ```
-
-Ensure `ffmpeg` and `ffprobe` are available in your system PATH. The app will show their status on the Dashboard.
-
-\---
-
-## Downloading a Course
-
-1. Go to **Scrape \& Download**
-2. Paste the course URL — it must end with `/course`, e.g.:
-
-```
-   https://www.domestika.org/en/courses/3086-creating-animated-stories-with-after-effects/course
-   ```
-
-3. Click **Fetch Lessons** — the app scrapes all units and videos
-4. Select which lessons to download (or use **Select All**)
-5. Configure your preferences:
-
-   * **Subtitle Languages**: Pick one or more language codes, or download all available
-   * **Transcode to H.265**: Reduces file size after download (requires FFmpeg)
-   * **NVIDIA GPU (NVENC)**: Faster transcoding using your GPU (requires FFmpeg + NVIDIA GPU)
-   * **Parallel Threads**: How many videos download at once (1–6)
-6. Click **Start Downloads**
-
-Progress, speed, and ETA for each lesson are shown in the download queue panel.
-
-\---
-
-## Output Structure
-
-Downloaded courses are saved to your configured download folder (default: `\~/Downloads/Amayori Domestika`):
-
-```
-Amayori Domestika/
-└── Course Title/
-    └── Section Name/
-        └── Unit Title/
-            ├── 1\_Lesson Title.mp4
-            ├── 2\_Lesson Title.mp4
-            └── 2\_Lesson Title.en.srt
-```
-
-You can change the download folder in **Settings → Application Folders**.
-
-\---
-
-## Configuration Options
-
-|Setting|Description|
-|-|-|
-|Download Folder|Where course files are saved|
-|Subtitle Languages|One or more language codes (`en`, `es`, `pt`, `de`, `fr`, `it`) or `all`|
-|Transcode to H.265|Automatically convert videos to HEVC after download|
-|NVIDIA GPU (NVENC)|Use GPU acceleration for transcoding (NVIDIA only)|
-|Parallel Threads|Number of simultaneous downloads (1–6)|
-
-\---
-
-## Troubleshooting
-
-**"N\_m3u8DL-RE not found" error**
-→ Go to Settings and click **Install / Update** next to the engine name.
-
-**Login popup shows a blank page or 404**
-→ If the popup fails, use the manual cookie method described in the Authentication section.
-
-**No lessons found after scraping**
-→ Make sure you are logged in and the course URL ends with `/course`. You must have purchased the course or have an active Plus subscription.
-
-**Downloads fail immediately**
-→ Check the System Log (terminal icon in the header) for detailed error messages.
-
-**Transcoding not working**
-→ Ensure FFmpeg is installed and available in your system PATH. The Dashboard will show FFmpeg as "Missing" if it cannot be detected.
-
+- testare su Windows, macOS o Linux con un account autorizzato;
+- verificare che i domini esterni intercettati siano ancora corretti;
+- non distribuire URL, token o risorse acquisiti durante i test;
+- allineare nome prodotto, descrizione e icone alla build Scoolinary.

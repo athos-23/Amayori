@@ -1,8 +1,8 @@
 {
-  "name": "amayori-downloader",
+  "name": "amayori-scoolinary-downloader",
   "version": "1.0.0",
-  "description": "Domestika Course Downloader Desktop App",
-  "main": "src/main.js",
+  "description": "Amayori - Scoolinary course downloader desktop app",
+  "main": "src/scoolinary-main.js",
   "scripts": {
     "start": "electron .",
     "build:win": "cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win",
@@ -19,7 +19,7 @@
     "electron-builder": "^26.15.3"
   },
   "build": {
-    "appId": "com.rene.amayori-downloader",
+    "appId": "com.athos.amayori-scoolinary",
     "productName": "Amayori",
     "directories": {
       "output": "release"
